@@ -19,6 +19,8 @@ import LayoutPicker from "./LayoutPicker";
 import CollageCanvas from "./CollageCanvas";
 import CellToolbar from "./CellToolbar";
 import ExportBar from "./ExportBar";
+import StyleControls from "./StyleControls";
+import MobileBar from "./MobileBar";
 import { GridIcon } from "./icons";
 
 function Section({
@@ -49,14 +51,6 @@ export default function Editor() {
   const exportFormat = useCollageStore((s) => s.exportFormat);
   const exportQuality = useCollageStore((s) => s.exportQuality);
   const background = useCollageStore((s) => s.background);
-
-  const gap = useCollageStore((s) => s.gap);
-  const padding = useCollageStore((s) => s.padding);
-  const borderRadius = useCollageStore((s) => s.borderRadius);
-  const setGap = useCollageStore((s) => s.setGap);
-  const setPadding = useCollageStore((s) => s.setPadding);
-  const setBorderRadius = useCollageStore((s) => s.setBorderRadius);
-  const setBackground = useCollageStore((s) => s.setBackground);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
@@ -122,7 +116,7 @@ export default function Editor() {
         </header>
 
         <div className="flex flex-1 flex-col lg:flex-row">
-          <aside className="flex w-full shrink-0 flex-col gap-6 border-b border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 lg:w-80 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+          <aside className="hidden w-full shrink-0 flex-col gap-6 border-b border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 lg:flex lg:w-80 lg:overflow-y-auto lg:border-b-0 lg:border-r">
             <Section title="Upload">
               <UploadZone />
               <ImageTray />
@@ -137,21 +131,7 @@ export default function Editor() {
             </Section>
 
             <Section title="Style">
-              <div className="flex flex-col gap-3">
-                <RangeRow label="Gap" value={gap} min={0} max={40} onChange={setGap} suffix="px" />
-                <RangeRow label="Padding" value={padding} min={0} max={60} onChange={setPadding} suffix="px" />
-                <RangeRow label="Radius" value={borderRadius} min={0} max={48} onChange={setBorderRadius} suffix="px" />
-                <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                  <span className="w-14">Background</span>
-                  <input
-                    type="color"
-                    value={background}
-                    onChange={(e) => setBackground(e.target.value)}
-                    className="h-7 w-12 cursor-pointer rounded border border-zinc-200 bg-transparent dark:border-zinc-700"
-                  />
-                  <span className="tabular-nums">{background}</span>
-                </label>
-              </div>
+              <StyleControls />
             </Section>
 
             <Section title="Export">
@@ -159,7 +139,7 @@ export default function Editor() {
             </Section>
           </aside>
 
-          <main className="flex flex-1 items-center justify-center p-4 sm:p-8">
+          <main className="flex flex-1 items-center justify-center p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8">
             <div className="w-full max-w-3xl">
               <CollageCanvas ref={canvasRef} exporting={exporting} />
               <p className="mt-3 text-center text-xs text-zinc-400">
@@ -172,6 +152,8 @@ export default function Editor() {
         </div>
       </div>
 
+      <MobileBar onExport={handleExport} busy={busy} canExport={canExport} />
+
       <DragOverlay>
         {activeSrc ? (
           // eslint-disable-next-line @next/next/no-img-element -- in-memory data URL
@@ -183,39 +165,5 @@ export default function Editor() {
         ) : null}
       </DragOverlay>
     </DndContext>
-  );
-}
-
-function RangeRow({
-  label,
-  value,
-  min,
-  max,
-  onChange,
-  suffix,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (v: number) => void;
-  suffix?: string;
-}) {
-  return (
-    <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-      <span className="w-14">{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-indigo-600"
-      />
-      <span className="w-10 text-right tabular-nums">
-        {value}
-        {suffix}
-      </span>
-    </label>
   );
 }
