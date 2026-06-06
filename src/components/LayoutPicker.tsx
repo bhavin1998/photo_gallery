@@ -34,7 +34,7 @@ export default function LayoutPicker() {
   const options = layoutsForCount(count);
 
   return (
-    <div className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto pr-1">
+    <div className="flex gap-2 overflow-x-auto pb-1 lg:grid lg:max-h-72 lg:grid-cols-3 lg:overflow-x-visible lg:overflow-y-auto lg:pr-1">
       {options.map((l) => {
         const active = l.id === current?.id;
         return (
@@ -42,7 +42,7 @@ export default function LayoutPicker() {
             key={l.id}
             onClick={() => setLayout(l.id)}
             title={l.name}
-            className={`flex items-center justify-center rounded-xl border p-2 transition ${
+            className={`flex shrink-0 items-center justify-center rounded-xl border p-2 transition ${
               active
                 ? "border-indigo-500 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40"
                 : "border-zinc-200 text-zinc-300 hover:border-indigo-300 hover:text-indigo-400 dark:border-zinc-700"

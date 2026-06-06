@@ -93,7 +93,7 @@ export default function CellToolbar() {
           step={0.01}
           value={t.zoom}
           onChange={(e) =>
-            updateTransform(index, { zoom: Number(e.target.value) })
+            updateTransform(index, { zoom: Number(e.target.value) }, "zoom")
           }
           className="flex-1 accent-indigo-600"
         />
@@ -109,7 +109,7 @@ export default function CellToolbar() {
           step={1}
           value={t.rotation}
           onChange={(e) =>
-            updateTransform(index, { rotation: Number(e.target.value) })
+            updateTransform(index, { rotation: Number(e.target.value) }, "rotation")
           }
           className="flex-1 accent-indigo-600"
         />

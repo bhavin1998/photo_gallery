@@ -21,7 +21,7 @@ import CellToolbar from "./CellToolbar";
 import ExportBar from "./ExportBar";
 import StyleControls from "./StyleControls";
 import MobileBar from "./MobileBar";
-import { GridIcon } from "./icons";
+import { GridIcon, UndoIcon, RedoIcon, ResetIcon } from "./icons";
 
 function Section({
   title,
@@ -40,6 +40,30 @@ function Section({
   );
 }
 
+function HeaderBtn({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      title={label}
+      aria-label={label}
+      className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function Editor() {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
@@ -51,6 +75,20 @@ export default function Editor() {
   const exportFormat = useCollageStore((s) => s.exportFormat);
   const exportQuality = useCollageStore((s) => s.exportQuality);
   const background = useCollageStore((s) => s.background);
+
+  const undo = useCollageStore((s) => s.undo);
+  const redo = useCollageStore((s) => s.redo);
+  const resetAll = useCollageStore((s) => s.resetAll);
+  const canUndo = useCollageStore((s) => s.past.length > 0);
+  const canRedo = useCollageStore((s) => s.future.length > 0);
+  const canReset = useCollageStore((s) => s.images.length > 0);
+  const mobilePanel = useCollageStore((s) => s.mobilePanel);
+
+  const handleReset = useCallback(() => {
+    if (canReset && confirm("Reset everything? This clears all images and adjustments.")) {
+      resetAll();
+    }
+  }, [canReset, resetAll]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
@@ -113,6 +151,19 @@ export default function Editor() {
             Pick 2–6 images · the layout adapts to how many you add · nothing is
             uploaded.
           </span>
+
+          <div className="ml-auto flex items-center gap-1">
+            <HeaderBtn label="Undo" onClick={undo} disabled={!canUndo}>
+              <UndoIcon className="h-4 w-4" />
+            </HeaderBtn>
+            <HeaderBtn label="Redo" onClick={redo} disabled={!canRedo}>
+              <RedoIcon className="h-4 w-4" />
+            </HeaderBtn>
+            <HeaderBtn label="Reset" onClick={handleReset} disabled={!canReset}>
+              <ResetIcon className="h-4 w-4" />
+              <span className="hidden text-xs font-medium sm:inline">Reset</span>
+            </HeaderBtn>
+          </div>
         </header>
 
         <div className="flex flex-1 flex-col lg:flex-row">
@@ -139,10 +190,14 @@ export default function Editor() {
             </Section>
           </aside>
 
-          <main className="flex flex-1 items-center justify-center p-4 pb-24 sm:p-8 sm:pb-24 lg:pb-8">
+          <main
+            className={`flex flex-1 items-center justify-center p-4 sm:px-8 sm:pt-8 lg:pb-8 ${
+              mobilePanel ? "pb-[58vh]" : "pb-24"
+            }`}
+          >
             <div className="w-full max-w-3xl">
               <CollageCanvas ref={canvasRef} exporting={exporting} />
-              <p className="mt-3 text-center text-xs text-zinc-400">
+              <p className="mt-3 hidden text-center text-xs text-zinc-400 lg:block">
                 Images fill their slot by default — switch to “Fit (no crop)”
                 per image in the panel. Drag the move handle to swap · drag
                 inside a slot to reposition · zoom &amp; rotate in the panel.
